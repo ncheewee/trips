@@ -8,6 +8,9 @@ A fast, offline-capable PWA showing trips on a beautiful day-by-day timeline. Li
 - **Share view** (`?trip=<id>&view=share`): read-only for family/friends; hides Gmail links, confirmation numbers and private notes.
 - Install: open in Safari/Chrome → *Add to Home Screen*.
 
+## Family ideas & votes
+Both views show a live **💡 Ideas** tray (any-day ideas) plus **＋ Suggest** on every day. Family add ideas (what / day / time of day / note / name) and tap 👍 to vote; names are remembered per device. Owner view adds **Add to Plan** (slots it into that day as a soft *Plan* card), **Move day**, **Back to idea**, **Dismiss** and a *Dismissed* list to restore. Data lives in Supabase project *Second Brain* (tables tripie_suggestions and tripie_votes, RLS on, publishable key only); a copy is cached in localStorage for offline. Refreshes on focus and every 30s.
+
 ## Data & privacy
 Trips live in `data/trips.json`. **The repo is public** — never put PINs, prices or payment details there. Private notes entered in the app stay in this device's `localStorage` only.
 

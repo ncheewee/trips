@@ -44,14 +44,15 @@ function trip(id){const t=merged().find(x=>x.id===id);if(!t){app.innerHTML='<p>T
  applyTheme(t);const groups={},all=[];t.items.forEach(i=>{if(i.allTrip||!i.start)return all.push(i);const k=dayKey(i.start,i.tz||t.timezone);(groups[k]=groups[k]||[]).push(i)});
  const days=[];for(let d=new Date(t.start+'T00:00:00Z');d<=new Date(t.end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1))days.push(d.toISOString().slice(0,10));
  Object.keys(groups).forEach(k=>{if(!days.includes(k))days.push(k)});days.sort();
- const today=dayKey(new Date().toISOString(),t.timezone);
+ const today=dayKey(new Date().toISOString(),t.timezone);const S=sugSections(t,days);const hm=i=>new Date(i.start).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:i.tz||t.timezone});
  app.innerHTML=`<header>${SHARE?'<span></span>':'<a class="btn" href="./">‹ Tripie</a>'}<div class="row"><button class="btn" id="ics">📅 Calendar</button><button class="btn" id="sh">↗ Share</button></div></header>
  <div class="hero" style="background:${bgOf(t,'hero')}"><div style="font-size:40px">${t.emoji||''}</div><div class="t">${esc(t.title)}</div><div>${esc(t.destination)} · ${range(t)}</div><span class="pill">${rel(t)}</span></div>
- ${SHARE?'<div class="sharebar">Shared via Tripie · read-only</div>':''}
+ ${SHARE?'<div class="sharebar">Shared via Tripie · bookings read-only · add ideas &amp; 👍</div>':''}
+ ${trayHTML(S)}
  ${all.length?`<div class="day"><div class="dh"><b>Key places</b></div>${all.map(i=>itemHTML(i,t)).join('')}</div>`:''}
- ${days.map(k=>{const f=fmtDay(k),its=(groups[k]||[]).sort((a,b)=>a.start.localeCompare(b.start));return `<div class="day ${k===today?'today':''}" ${k===today?'id="now"':''}><div class="dh"><b>${f.w}</b><span>${f.d}</span></div>${its.length?its.map(i=>itemHTML(i,t)).join(''):'<div class="item" style="opacity:.55"><span class="dot">·</span><div class="su">Free day</div></div>'}</div>`}).join('')}
+ ${days.map(k=>{const f=fmtDay(k),its=(groups[k]||[]).sort((a,b)=>a.start.localeCompare(b.start)),ents=[...its.map(i=>[hm(i),itemHTML(i,t)]),...S.plans(k).map(s=>[s.time_of_day?TOD[s.time_of_day][2]:'23:59',planHTML(s)])].sort((a,b)=>a[0].localeCompare(b[0])),ids=S.ideas(k);return `<div class="day ${k===today?'today':''}" ${k===today?'id="now"':''}><div class="dh"><b>${f.w}</b><span>${f.d}</span><button type="button" class="sg" data-suggest="${k}">＋ Suggest</button></div>${ents.length?ents.map(e=>e[1]).join(''):(ids.length?'':'<div class="item" style="opacity:.55"><span class="dot">·</span><div class="su">Free day</div></div>')}${ids.map(ideaHTML).join('')}</div>`}).join('')}
  ${SHARE?'':packHTML(t)}${SHARE?'':`<div class="row" style="margin-top:24px"><button class="btn" id="add">＋ Add item</button><button class="btn" id="exp">⇩ Export JSON</button></div><div id="form"></div>`}`;
- $('#now')?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!window._scrolled){window._scrolled=1;$('#now')?.scrollIntoView({behavior:'smooth',block:'start'})}
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const l=local();l[t.id]=(l[t.id]||[]).filter(i=>i.id!==b.dataset.del);saveLocal(l);trip(id)});
  $('#sh').onclick=async()=>{const url=location.origin+location.pathname+`?trip=${t.id}&view=share`;if(navigator.share){try{await navigator.share({title:t.title,text:`My itinerary: ${t.title}`,url})}catch(e){}}else{await navigator.clipboard.writeText(url);toast('Share link copied')}};
  $('#ics').onclick=()=>ics(t);if(!SHARE)bindPack(t);
@@ -71,7 +72,7 @@ function ics(t){const s=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace
  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tripie//EN',all,...ev,'END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=t.id+'.ics';a.click()}
 async function boot(){try{DATA=await (await fetch('data/trips.json',{cache:'no-cache'})).json()}catch(e){}
- const id=P.get('trip');id?trip(id):home();refreshPriv();if('serviceWorker'in navigator)navigator.serviceWorker.register('/trips/sw.js',{scope:'/trips/'}).catch(()=>navigator.serviceWorker.register('sw.js'))}
+ const id=P.get('trip');id?trip(id):home();refreshPriv();sugStart();if('serviceWorker'in navigator)navigator.serviceWorker.register('/trips/sw.js',{scope:'/trips/'}).catch(()=>navigator.serviceWorker.register('sw.js'))}
 boot();
 
 const SCAN={msg:''};
@@ -137,3 +138,84 @@ function installHelp(){const el=document.createElement('div');el.className='shee
  el.innerHTML=`<form><b>Install Tripie</b>${deferredInstall?'<button class="btn pri" type="button" id="ip">Install now</button>':''}${steps.map(([h,b])=>`<div><div class="ti">${h}</div><div class="su">${b}</div></div>`).join('')}<button class="btn" type="button" id="ix">Close</button></form>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el)el.remove()};el.querySelector('#ix').onclick=()=>el.remove();
  el.querySelector('#ip')&&(el.querySelector('#ip').onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;el.remove()})}
+
+/* ---- Family ideas & votes (Supabase, publishable key only) ---- */
+const SB='https://udajruwgcbshupsvoocn.supabase.co/rest/v1',SBK='sb_publishable_8XaJxJGZPLXfbfUGH68E9Q_yWyQzcN2',NAME='tripie.name.v1';
+const SUG={};let pendingRefresh=false,sugTimer=null;
+const sugKey=id=>'tripie.sug.'+id;
+const sugOf=id=>SUG[id]||(SUG[id]=(()=>{try{return JSON.parse(localStorage.getItem(sugKey(id))||'[]')}catch(e){return[]}})());
+const saveSug=id=>{try{localStorage.setItem(sugKey(id),JSON.stringify(sugOf(id)))}catch(e){}};
+const myName=()=>localStorage.getItem(NAME)||'';
+const TOD={morning:['🌅','Morning','09:00'],afternoon:['☀️','Afternoon','13:30'],evening:['🌙','Evening','18:30']};
+const votesOf=s=>(s.tripie_votes||[]).map(v=>v.voter);
+const byVotes=(a,b)=>votesOf(b).length-votesOf(a).length||String(a.created_at).localeCompare(String(b.created_at));
+function tripDays(t){const d=[];for(let x=new Date(t.start+'T00:00:00Z');x<=new Date(t.end+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1))d.push(x.toISOString().slice(0,10));return d}
+const curTrip=()=>merged().find(x=>x.id===P.get('trip'));
+async function sb(path,opt={}){const r=await fetch(SB+path,{...opt,cache:'no-store',headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
+ if(!r.ok)throw new Error(r.status+' '+await r.text());return r.status===204?null:r.json()}
+async function loadSug(id,manual){if(!id)return;try{const rows=await sb('/tripie_suggestions?trip_id=eq.'+encodeURIComponent(id)+'&select=id,day,time_of_day,title,notes,author,status,created_at,tripie_votes(voter)&order=created_at.asc');
+ const n=JSON.stringify(rows);if(n!==JSON.stringify(sugOf(id))){SUG[id]=rows;saveSug(id);sugRefresh()}if(manual)toast('Ideas up to date')}catch(e){if(manual)toast('Offline — showing saved ideas')}}
+function sugRefresh(){if(!DATA.trips.length||!P.get('trip'))return;if(document.querySelector('.sheet')||($('#form')&&$('#form').innerHTML)){pendingRefresh=true;return}rerender()}
+function sugStart(){const id=P.get('trip');if(!id)return;loadSug(id);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSug(id)});addEventListener('focus',()=>loadSug(id));addEventListener('online',()=>loadSug(id));
+ sugTimer=setInterval(()=>{if(!document.hidden)loadSug(id)},30000)}
+function sugSections(t,days){const live=sugOf(t.id).filter(s=>s.status!=='dismissed'),ds=new Set(days);
+ return{ideas:k=>live.filter(s=>s.status==='idea'&&s.day===k).sort(byVotes),plans:k=>live.filter(s=>s.status==='planned'&&s.day===k),
+  any:live.filter(s=>s.status==='idea'&&(!s.day||!ds.has(s.day))).sort(byVotes),anyPlans:live.filter(s=>s.status==='planned'&&(!s.day||!ds.has(s.day))),
+  dismissed:sugOf(t.id).filter(s=>s.status==='dismissed')}}
+function ideaHTML(s){const vs=votesOf(s),me=myName().toLowerCase(),on=!!me&&vs.some(v=>v.toLowerCase()===me),tod=TOD[s.time_of_day];
+ return '<div class="item idea" data-sid="'+esc(s.id)+'"><span class="dot">💡</span><div class="tm"><span class="itag">Idea</span>'+(tod?'<span class="tbadge">'+tod[0]+' '+tod[1]+'</span>':'')+'</div>'
+ +'<div class="ti">'+esc(s.title)+'</div>'+(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')
+ +'<div class="ib"><span class="by">from '+esc(s.author)+'</span><button type="button" class="vote'+(on?' on':'')+'" data-vote="'+esc(s.id)+'" aria-pressed="'+on+'">👍<b>'+(vs.length||'')+'</b></button></div>'
+ +(vs.length?'<div class="vn">👍 '+vs.map(esc).join(', ')+'</div>':'')
+ +(SHARE?'':'<div class="oc"><button type="button" class="btn sm pri" data-plan="'+esc(s.id)+'">＋ Add to Plan</button><button type="button" class="btn sm" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>')+'</div>'}
+function planHTML(s){const vs=votesOf(s),tod=TOD[s.time_of_day];
+ return '<div class="item plan sbp" data-sid="'+esc(s.id)+'"><span class="dot">🗺️</span><div class="tm"><span class="ptag">Plan</span>'+(tod?tod[0]+' '+tod[1]:'Anytime')+'</div>'
+ +'<div class="ti">'+esc(s.title)+'</div>'+(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')+'<div class="su by">💡 '+esc(s.author)+'’s idea'+(vs.length?' · 👍 '+vs.length:'')+'</div>'
+ +(SHARE?'':'<div class="oc sub"><button type="button" class="lnk" data-move="'+esc(s.id)+'">Move day</button><button type="button" class="lnk" data-unplan="'+esc(s.id)+'">Back to idea</button><button type="button" class="lnk" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>')+'</div>'}
+function trayHTML(S){return '<div class="tray"><div class="trh"><b>💡 Ideas</b><span>Any day · suggest &amp; 👍</span><button type="button" class="rf" data-refresh aria-label="Refresh ideas">↻</button><button type="button" class="sg pri" data-suggest="">＋ Suggest</button></div>'
+ +(S.anyPlans.length?S.anyPlans.map(planHTML).join(''):'')
+ +(S.any.length?S.any.map(ideaHTML).join(''):'<div class="su tre">No ideas yet. Tap <b>＋ Suggest</b> here or on any day, and 👍 the ones you like.</div>')
+ +(!SHARE&&S.dismissed.length?'<details class="dis"><summary>Dismissed ('+S.dismissed.length+')</summary>'+S.dismissed.map(s=>'<div class="disr"><span>'+esc(s.title)+' <i>· '+esc(s.author)+'</i></span><button type="button" class="lnk" data-unplan="'+esc(s.id)+'">Restore</button></div>').join('')+'</details>':'')+'</div>'}
+function sheet(html,onSubmit){const el=document.createElement('div');el.className='sheet';el.innerHTML=html;document.body.appendChild(el);
+ const close=()=>{if(!el.isConnected)return;el.remove();el.dispatchEvent(new Event('closed'));if(pendingRefresh){pendingRefresh=false;rerender()}};
+ el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-x]'))close()});
+ el.querySelector('form').onsubmit=e=>{e.preventDefault();onSubmit(new FormData(e.target),close)};
+ setTimeout(()=>el.querySelector('input[type=text],input:not([type]),select')?.focus(),60);return{el,close}}
+function askName(){return new Promise(res=>{const{el}=sheet('<form><b>Hi! What’s your name?</b><div class="su">So everyone can see whose 👍 it is. Asked once on this device.</div><label>First name<input name="n" maxlength="40" required autocomplete="given-name"></label><div class="row"><button class="btn pri">Save &amp; vote</button><button type="button" class="btn" data-x>Cancel</button></div></form>',
+ (f,close)=>{const n=String(f.get('n')).trim();if(!n)return;localStorage.setItem(NAME,n);res(n);close()});el.addEventListener('closed',()=>res(''))})}
+const todPills=cur=>'<div class="lbl">Time of day</div><div class="tods">'+[['','Any'],['morning','🌅 Morning'],['afternoon','☀️ Afternoon'],['evening','🌙 Evening']].map(([v,l])=>'<label class="tod"><input type="radio" name="tod" value="'+v+'"'+((cur||'')===v?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div>';
+const dayOpts=(days,cur,any)=>(any?'<option value="">Any day</option>':'')+days.map(k=>{const f=fmtDay(k);return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+f.w.slice(0,3)+' '+f.d+'</option>'}).join('');
+function suggest(day){const t=curTrip();if(!t)return;const days=tripDays(t);
+ sheet('<form class="sgf"><b>💡 Suggest an idea</b><label>What<input name="title" maxlength="160" required placeholder="e.g. Skyline Luge after the temple"></label>'
+ +'<label>Day<select name="day">'+dayOpts(days,day,true)+'</select></label>'+todPills('')
+ +'<label>Note (optional)<input name="notes" maxlength="500" placeholder="Why, cost, booking tip…"></label>'
+ +'<label>Your name<input name="author" maxlength="40" required autocomplete="given-name" value="'+esc(myName())+'"></label>'
+ +'<div class="row"><button class="btn pri">Add idea</button><button type="button" class="btn" data-x>Cancel</button></div></form>',async(f,close)=>{
+  const row={trip_id:t.id,day:f.get('day')||null,time_of_day:f.get('tod')||null,title:String(f.get('title')).trim(),notes:String(f.get('notes')||'').trim()||null,author:String(f.get('author')).trim()};
+  if(!row.title||!row.author)return;localStorage.setItem(NAME,row.author);
+  const tmp={...row,id:'tmp'+Date.now(),status:'idea',created_at:new Date().toISOString(),tripie_votes:[]};sugOf(t.id).push(tmp);saveSug(t.id);close();rerender();toast('Idea added 💡');
+  try{const r=await sb('/tripie_suggestions',{method:'POST',body:JSON.stringify(row)});Object.assign(tmp,r[0],{tripie_votes:[]});saveSug(t.id);rerender()}
+  catch(e){SUG[t.id]=sugOf(t.id).filter(x=>x!==tmp);saveSug(t.id);rerender();toast('Couldn’t send — check your connection')}})}
+async function patchSug(id,patch,msg){const t=curTrip();if(!t)return;if(String(id).startsWith('tmp'))return toast('Still sending…');const s=sugOf(t.id).find(x=>x.id===id);if(!s)return;
+ const old={...s};Object.assign(s,patch);saveSug(t.id);rerender();
+ try{await sb('/tripie_suggestions?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(patch)});if(msg)toast(msg)}catch(e){Object.assign(s,old);saveSug(t.id);rerender();toast('Couldn’t save — offline?')}}
+function planSheet(s,title){const t=curTrip();if(!t)return;const days=tripDays(t);
+ sheet('<form><b>'+title+'</b><div class="su">'+esc(s.title)+'</div><label>Day<select name="day" required>'+dayOpts(days,s.day,false)+'</select></label>'+todPills(s.time_of_day)
+ +'<div class="row"><button class="btn pri">Save to plan</button><button type="button" class="btn" data-x>Cancel</button></div></form>',(f,close)=>{close();patchSug(s.id,{status:'planned',day:f.get('day'),time_of_day:f.get('tod')||null},'Slotted into the plan 🗺️')})}
+async function toggleVote(id){if(String(id).startsWith('tmp'))return toast('Still sending…');let me=myName();if(!me){me=await askName();if(!me)return}
+ const t=curTrip();if(!t)return;const s=sugOf(t.id).find(x=>x.id===id);if(!s)return;s.tripie_votes=s.tripie_votes||[];
+ const has=s.tripie_votes.find(v=>v.voter.toLowerCase()===me.toLowerCase());
+ s.tripie_votes=has?s.tripie_votes.filter(v=>v!==has):[...s.tripie_votes,{voter:me}];saveSug(t.id);rerender();
+ try{if(has)await sb('/tripie_votes?suggestion_id=eq.'+encodeURIComponent(id)+'&voter=eq.'+encodeURIComponent(has.voter),{method:'DELETE'});
+  else await sb('/tripie_votes',{method:'POST',body:JSON.stringify({suggestion_id:id,voter:me})})}catch(e){if(!String(e.message).startsWith('409')){toast('Couldn’t save vote');loadSug(t.id)}}}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-suggest],[data-vote],[data-plan],[data-dismiss],[data-move],[data-unplan],[data-refresh]');if(!b||!P.get('trip'))return;
+ const d=b.dataset,t=curTrip();if(!t)return;const find=id=>sugOf(t.id).find(x=>x.id===id);
+ if('refresh' in d)return loadSug(t.id,true);
+ if('suggest' in d)return suggest(d.suggest||null);
+ if(d.vote)return toggleVote(d.vote);
+ if(SHARE)return;
+ if(d.plan){const x=find(d.plan);if(!x)return;if(x.day&&tripDays(t).includes(x.day))return patchSug(x.id,{status:'planned'},'Added to plan 🗺️ · tap Move day to change');return planSheet(x,'Add to plan — which day?')}
+ if(d.dismiss)return patchSug(d.dismiss,{status:'dismissed'},'Dismissed · restore from Ideas');
+ if(d.move){const x=find(d.move);if(x)planSheet(x,'Move to another day');return}
+ if(d.unplan)return patchSug(d.unplan,{status:'idea'},'Back in ideas 💡')});
