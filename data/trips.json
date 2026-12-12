@@ -550,12 +550,81 @@
      ]
     },
     {
-     "id": "gap-21-24",
-     "type": "place",
-     "title": "21–24 Dec: stay not booked yet",
-     "subtitle": "High1 Mountain Condo enquiry (22–25 Dec) — bookings open from Oct 2026; no confirmation found",
-     "start": "2026-12-21T12:00:00+09:00",
-     "tz": "Asia/Seoul"
+     "id": "drive-high1",
+     "type": "event",
+     "plan": true,
+     "icon": "🚗",
+     "title": "Drive Seoul → High1 Resort",
+     "subtitle": "Roughly 2.5–3 h by car · aim to arrive for 15:00 check-in (luggage storage open from 09:00)",
+     "start": "2026-12-21T11:30:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Mobilicar"
+    },
+    {
+     "id": "high1-in",
+     "type": "hotel-checkin",
+     "title": "Check in · High1 Resort, Mountain Condo (2 rooms)",
+     "subtitle": "Mountain Deluxe ×2 · 1BR + ondol, 2 bath · from 15:00 · Valley Condo Check-in Center",
+     "start": "2026-12-21T15:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Koreal Trip",
+     "note": "Bring the Koreal Trip voucher (reservation numbers in the private details) and passports for everyone — each passport is scanned. Go to the Valley Condo Check-in Center (international guest lounge, open 09:00–17:00, English/Chinese help; Mountain Condo guests use this one). Luggage storage if you arrive early. From 15:00 use the self-service kiosk to get your room number and door PIN, no queue at reception. After 17:00 use the main Hill Condo Check-in Center. Ski passes: pre-bought passes are issued by High1 at check-in (Koreal Trip sends no separate ski-pass voucher). Booked: 3-day gear rental + lift pass ×4 and 2-day gear rental + lift pass ×4, valid on any consecutive days between check-in and check-out.",
+     "card": [
+      [
+       "Check-in",
+       "Mon 21 Dec · from 15:00"
+      ],
+      [
+       "Where",
+       "Valley Condo Check-in Center (international lounge, 09:00–17:00)"
+      ],
+      [
+       "After 17:00",
+       "Hill Condo Check-in Center (main)"
+      ],
+      [
+       "Bring",
+       "Koreal Trip voucher + passports (scanned at kiosk)"
+      ],
+      [
+       "Ski passes",
+       "Collected at check-in · 3-day ×4 and 2-day ×4 (gear + lift)"
+      ],
+      [
+       "Check-out",
+       "Thu 24 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "high1-out",
+     "type": "hotel-checkout",
+     "title": "Check out · High1 Resort",
+     "subtitle": "By 11:00",
+     "start": "2026-12-24T11:00:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "#265 High1 Gil, Sabuk-eup, Jeongseon-gun, Gangwon-do, South Korea",
+     "provider": "Koreal Trip",
+     "card": [
+      [
+       "Check-out",
+       "Thu 24 Dec · by 11:00"
+      ]
+     ]
+    },
+    {
+     "id": "drive-seoul",
+     "type": "event",
+     "plan": true,
+     "icon": "🚗",
+     "title": "Drive High1 → Seoul, return car",
+     "subtitle": "Mobilicar drop-off by 18:00 · allow ~3 h plus fuel",
+     "start": "2026-12-24T12:30:00+09:00",
+     "tz": "Asia/Seoul",
+     "address": "114ho, 38 Seosomun-ro, Jung District, Seoul",
+     "provider": "Mobilicar"
     },
     {
      "id": "car-return",
