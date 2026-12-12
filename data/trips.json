@@ -421,6 +421,14 @@
        "Passengers",
        "4"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/sq616.webp",
+       "alt": "Singapore Airlines Boeing 737 MAX 8 in flight",
+       "credit": "S5A-0043 · CC BY 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:(SGP-Singapore)_Singapore_Airlines_Boeing_737_MAX_8_9V-MBV_@_WSSS_2026-09-03.jpg"
+      }
      ]
     },
     {
@@ -463,6 +471,32 @@
        "Check-out",
        "Fri 18 Dec · by 11:00"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/busan-villa-1.webp",
+       "alt": "Bright open living area with sea view, Gwangalli villa",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/busan-villa-2.webp",
+       "alt": "Lounge and kitchen, Gwangalli villa",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/busan-villa-3.webp",
+       "alt": "Dining area at sunset with Gwangan Bridge view",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1257773548212689270"
+      }
      ]
     },
     {
@@ -501,6 +535,32 @@
        "Check-out",
        "Mon 21 Dec · by 11:00"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-1.webp",
+       "alt": "Living room, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-2.webp",
+       "alt": "Sofa lounge, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/mangwon-suite-3.webp",
+       "alt": "Dining and kitchen, Mangwon suite",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1391897117552345003"
+      }
      ]
     },
     {
@@ -531,7 +591,28 @@
        "Car",
        "Hyundai Santa Fe or similar (SUV)"
       ]
-     ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/santafe-1.webp",
+       "alt": "Hyundai Santa Fe, current generation, front three-quarter view",
+       "credit": "Alexander Migl · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:2024_Hyundai_Santa_Fe_(MX5)_IMG_5295.jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/santafe-2.webp",
+       "alt": "Hyundai Santa Fe, current generation, front view",
+       "credit": "Damian B Oh · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Santa_Fe_Hybrid_MX5_Terracotta_Orange_(1).jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/santafe-3.webp",
+       "alt": "Hyundai Santa Fe interior, dashboard and front seats",
+       "credit": "Damian B Oh · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Santa_Fe_Hybrid_Prestige%2B_MX5_Black_One-tone_(3).jpg"
+      }
+     ],
+     "note": "Booked as Hyundai Santa Fe or similar (SUV). Photos show the current-generation Santa Fe for reference; the exact car may differ."
     },
     {
      "id": "abnb-mangwon-out",
@@ -596,6 +677,26 @@
        "Check-out",
        "Thu 24 Dec · by 11:00"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/high1-1.webp",
+       "alt": "High1 Top station on the mountain ridge above the resort (autumn photo)",
+       "credit": "Jérôme Decq · CC BY 2.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:From_the_top_of_the_hike.jpg"
+      },
+      {
+       "src": "images/korea-dec-2026/high1-2.webp",
+       "alt": "Skier on a High1 slope with mountains behind",
+       "credit": "윤돌콩 · CC BY 2.0 kr",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Kim_Sang-kyum,_February_25,_2023,_High1_Resort,_Jeongseon_6.jpg"
+      }
+     ],
+     "links": [
+      {
+       "label": "High1 ski info",
+       "url": "https://www.high1.com/ski_eng/index.do"
+      }
      ]
     },
     {
@@ -664,6 +765,38 @@
        "Check-out",
        "Sun 27 Dec · by 11:00"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/jongno-2br-1.webp",
+       "alt": "Living and dining area, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/jongno-2br-2.webp",
+       "alt": "Dining table and sofa, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/jongno-2br-3.webp",
+       "alt": "Kitchen and dining area, Jongno residence",
+       "credit": "Airbnb listing photo",
+       "creditUrl": null
+      },
+      {
+       "src": "images/korea-dec-2026/gyeongbokgung.webp",
+       "alt": "Geunjeongjeon throne hall at Gyeongbokgung Palace, a short walk away",
+       "credit": "Basile Morin · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg"
+      }
+     ],
+     "links": [
+      {
+       "label": "Airbnb listing",
+       "url": "https://www.airbnb.com.sg/rooms/1117900749680892546"
+      }
      ]
     },
     {
@@ -712,6 +845,14 @@
        "Passengers",
        "4"
       ]
+     ],
+     "photos": [
+      {
+       "src": "images/korea-dec-2026/sq601.webp",
+       "alt": "Singapore Airlines Boeing 787 taxiing",
+       "credit": "Paul Schmid · CC BY-SA 4.0",
+       "creditUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Airlines_Boeing_787-10.jpg"
+      }
      ]
     }
    ],

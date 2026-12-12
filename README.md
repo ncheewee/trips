@@ -11,6 +11,10 @@ A fast, offline-capable PWA showing trips on a beautiful day-by-day timeline. Li
 ## Family ideas & votes
 Both views show a live **💡 Ideas** tray (any-day ideas) plus **＋ Suggest** on every day. Family add ideas (what / day / time of day / note / name) and tap 👍 to vote; names are remembered per device. Owner view adds **Add to Plan** (slots it into that day as a soft *Plan* card), **Move day**, **Back to idea**, **Dismiss** and a *Dismissed* list to restore. Data lives in Supabase project *Second Brain* (tables tripie_suggestions and tripie_votes, RLS on, publishable key only); a copy is cached in localStorage for offline. Refreshes on focus and every 30s.
 
+## Accordion cards & photos
+Cards load as headline rows (time, title, thumbnail, 👍 on ideas) and unfold on tap; **Expand all / Collapse all** sits under the Ideas tray. Items may carry optional photos and links, shown in the unfolded body:
+photos: [{src, alt, credit, creditUrl}] (files in images/korea-dec-2026/, ≤900px WebP) and links: [{label, url}]. Photos are listing photos from the booked Airbnbs, or Wikimedia Commons (CC BY / CC BY-SA, credited under each photo). Keep confirmations, PINs and phone numbers out of photo names and alt text.
+
 ## Data & privacy
 Trips live in `data/trips.json`. **The repo is public** — never put PINs, prices or payment details there. Private notes entered in the app stay in this device's `localStorage` only.
 

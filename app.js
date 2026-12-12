@@ -27,19 +27,28 @@ function home(){applyTheme(null);const ts=merged(),today=new Date().toISOString(
  ${up.length?'<h2>Upcoming</h2>'+up.map(t=>card(t)).join(''):'<p class="sharebar">No upcoming trips.</p>'}${past.length?'<h2>Past</h2>'+past.map(t=>card(t,1)).join(''):''}`;
  $('#th').onclick=toggleTheme;$('#pm')&&($('#pm').onclick=privMenu);$('#scan')&&($('#scan').onclick=scan);$('#inst').onclick=installHelp;syncInstall();$('#installApp').onclick=doInstall;if(SCAN.msg)$('#scanst').textContent=SCAN.msg}
 function toggleTheme(){const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');const n=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('theme',n)}
+const OPEN=new Set(),sid=s=>String(s).replace(/[^\w-]/g,'_');
+const chevH='<span class="chev" aria-hidden="true"></span>';
+function photosHTML(it){const ph=it.photos||[];if(!ph.length)return '';
+ const cr=[...new Map(ph.filter(p=>p.credit).map(p=>[p.credit,p])).values()].map(p=>p.creditUrl?'<a target="_blank" rel="noopener" href="'+esc(p.creditUrl)+'">'+esc(p.credit)+'</a>':esc(p.credit));
+ return '<div class="ph'+(ph.length>1?' strip':'')+'">'+ph.map(p=>'<img src="'+esc(p.src)+'" alt="'+esc(p.alt||it.title)+'" loading="lazy" decoding="async" data-zoom>').join('')+'</div>'+(cr.length?'<div class="pc">📷 '+cr.join(' · ')+'</div>':'')}
+function accHTML(id,cls,dot,hd,body){const o=OPEN.has(id),k=sid(id);
+ return '<div class="item acc '+cls+(o?' open':'')+'" data-acc="'+esc(id)+'"><span class="dot">'+dot+'</span><div class="ah" role="button" tabindex="0" aria-expanded="'+o+'" aria-controls="ab-'+k+'">'+hd+chevH+'</div><div class="ab" id="ab-'+k+'"><div class="abi"'+(o?'':' inert')+'><div class="abb">'+body+'</div></div></div></div>'}
 function itemHTML(it,t){const tz=it.tz||t.timezone,o=SHARE?{}:(owner()[it.id]||{});
  const rows=[];const pv=priv()[it.id]||{};
  if(!SHARE){Object.entries(pv).forEach(([k,v])=>rows.push([k,v,1]));if(it.confirmation)rows.unshift(['Confirmation',it.confirmation,1])}
  (it.card||[]).forEach(([k,v])=>rows.push([k,v]));
  if(it.address)rows.push(['Address',it.address,0,'map']);
  if(it.phone&&!SHARE)rows.push(['Phone',it.phoneDisplay||it.phone,0,'tel',it.phone]);
- const row=([k,v,p,kind,raw])=>`<div class="cr${p?' pv':''}"><span class="ck">${p?'🔒 ':''}${esc(k)}</span><span class="cv">${kind==='map'?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}">${esc(v)}</a>`:kind==='tel'?`<a href="tel:${esc(raw)}">${esc(v)}</a>`:esc(v)}</span><button class="cp" type="button" data-copy="${esc(v)}" aria-label="Copy ${esc(k)}">Copy</button></div>`;
- return `<div class="item ${it.allTrip?'all':''}${it.plan?' plan':''}"><span class="dot">${it.icon||ICON[it.type]||'•'}</span>
- <div class="tm">${it.plan?'<span class="ptag">Plan</span>':''}${it.allTrip?'Throughout the trip':fmtTime(it.start,tz)}${it.provider&&!SHARE?' · '+esc(it.provider):''}</div>
- <div class="ti">${esc(it.title)}</div>${it.subtitle?`<div class="su">${esc(it.subtitle)}</div>`:''}
- ${rows.length?`<div class="ccard">${rows.map(row).join('')}</div>`:''}
- ${it.note?`<div class="su" style="margin-top:8px">${esc(it.note)}</div>`:''}${o.notes?`<div class="su">🔒 ${esc(o.notes)}</div>`:''}
- ${!SHARE&&it._local?`<button class="btn" data-del="${it.id}" style="margin-top:8px">Remove</button>`:''}</div>`}
+ const row=([k,v,p,kind,raw])=>'<div class="cr'+(p?' pv':'')+'"><span class="ck">'+(p?'🔒 ':'')+esc(k)+'</span><span class="cv">'+(kind==='map'?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)+'">'+esc(v)+'</a>':kind==='tel'?'<a href="tel:'+esc(raw)+'">'+esc(v)+'</a>':esc(v))+'</span><button class="cp" type="button" data-copy="'+esc(v)+'" aria-label="Copy '+esc(k)+'">Copy</button></div>';
+ const ph=it.photos||[],th=ph[0]?'<img class="th" src="'+esc(ph[0].src)+'" alt="" width="46" height="46" decoding="async">':'';
+ const hd=th+'<div class="hm"><div class="tm">'+(it.plan?'<span class="ptag">Plan</span>':'')+(it.allTrip?'Throughout the trip':fmtTime(it.start,tz))+(it.provider&&!SHARE?' · '+esc(it.provider):'')+'</div><div class="ti">'+esc(it.title)+'</div></div>';
+ const body=photosHTML(it)+(it.subtitle?'<div class="su">'+esc(it.subtitle)+'</div>':'')
+  +(rows.length?'<div class="ccard">'+rows.map(row).join('')+'</div>':'')
+  +((it.links||[]).length?'<div class="lks">'+it.links.map(l=>'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(l.url)+'">'+esc(l.label)+' ↗</a>').join('')+'</div>':'')
+  +(it.note?'<div class="su" style="margin-top:8px">'+esc(it.note)+'</div>':'')+(o.notes?'<div class="su">🔒 '+esc(o.notes)+'</div>':'')
+  +(!SHARE&&it._local?'<button class="btn" data-del="'+it.id+'" style="margin-top:8px">Remove</button>':'');
+ return accHTML(it.id,(it.allTrip?'all':'')+(it.plan?' plan':''),it.icon||ICON[it.type]||'•',hd,body)}
 function trip(id){const t=merged().find(x=>x.id===id);if(!t){app.innerHTML='<p>Trip not found. <a href="./">Home</a></p>';return}
  applyTheme(t);const groups={},all=[];t.items.forEach(i=>{if(i.allTrip||!i.start)return all.push(i);const k=dayKey(i.start,i.tz||t.timezone);(groups[k]=groups[k]||[]).push(i)});
  const days=[];for(let d=new Date(t.start+'T00:00:00Z');d<=new Date(t.end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1))days.push(d.toISOString().slice(0,10));
@@ -48,12 +57,13 @@ function trip(id){const t=merged().find(x=>x.id===id);if(!t){app.innerHTML='<p>T
  app.innerHTML=`<header>${SHARE?'<span></span>':'<a class="btn" href="./">‹ Tripie</a>'}<div class="row"><button class="btn" id="ics">📅 Calendar</button><button class="btn" id="sh">↗ Share</button></div></header>
  <div class="hero" style="background:${bgOf(t,'hero')}"><div style="font-size:40px">${t.emoji||''}</div><div class="t">${esc(t.title)}</div><div>${esc(t.destination)} · ${range(t)}</div><span class="pill">${rel(t)}</span></div>
  ${SHARE?'<div class="sharebar">Shared via Tripie · bookings read-only · add ideas &amp; 👍</div>':''}
- ${trayHTML(S)}
+ ${trayHTML(S)}<div class="xrow"><button type="button" class="xall" id="xall">Expand all</button></div>
  ${all.length?`<div class="day"><div class="dh"><b>Key places</b></div>${all.map(i=>itemHTML(i,t)).join('')}</div>`:''}
  ${days.map(k=>{const f=fmtDay(k),its=(groups[k]||[]).sort((a,b)=>a.start.localeCompare(b.start)),ents=[...its.map(i=>[hm(i),itemHTML(i,t)]),...S.plans(k).map(s=>[s.time_of_day?TOD[s.time_of_day][2]:'23:59',planHTML(s)])].sort((a,b)=>a[0].localeCompare(b[0])),ids=S.ideas(k);return `<div class="day ${k===today?'today':''}" ${k===today?'id="now"':''}><div class="dh"><b>${f.w}</b><span>${f.d}</span><button type="button" class="sg" data-suggest="${k}">＋ Suggest</button></div>${ents.length?ents.map(e=>e[1]).join(''):(ids.length?'':'<div class="item" style="opacity:.55"><span class="dot">·</span><div class="su">Free day</div></div>')}${ids.map(ideaHTML).join('')}</div>`}).join('')}
  ${SHARE?'':packHTML(t)}${SHARE?'':`<div class="row" style="margin-top:24px"><button class="btn" id="add">＋ Add item</button><button class="btn" id="exp">⇩ Export JSON</button></div><div id="form"></div>`}`;
  if(!window._scrolled){window._scrolled=1;$('#now')?.scrollIntoView({behavior:'smooth',block:'start'})}
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const l=local();l[t.id]=(l[t.id]||[]).filter(i=>i.id!==b.dataset.del);saveLocal(l);trip(id)});
+ syncAll();
  $('#sh').onclick=async()=>{const url=location.origin+location.pathname+`?trip=${t.id}&view=share`;if(navigator.share){try{await navigator.share({title:t.title,text:`My itinerary: ${t.title}`,url})}catch(e){}}else{await navigator.clipboard.writeText(url);toast('Share link copied')}};
  $('#ics').onclick=()=>ics(t);if(!SHARE)bindPack(t);
  if(!SHARE){$('#add').onclick=()=>form(t);$('#exp').onclick=()=>{const l=local();const out={trips:DATA.trips.map(x=>({...x,items:[...x.items,...(l[x.id]||[]).map(({_local,...r})=>r)]}))};
@@ -164,15 +174,16 @@ function sugSections(t,days){const live=sugOf(t.id).filter(s=>s.status!=='dismis
   any:live.filter(s=>s.status==='idea'&&(!s.day||!ds.has(s.day))).sort(byVotes),anyPlans:live.filter(s=>s.status==='planned'&&(!s.day||!ds.has(s.day))),
   dismissed:sugOf(t.id).filter(s=>s.status==='dismissed')}}
 function ideaHTML(s){const vs=votesOf(s),me=myName().toLowerCase(),on=!!me&&vs.some(v=>v.toLowerCase()===me),tod=TOD[s.time_of_day];
- return '<div class="item idea" data-sid="'+esc(s.id)+'"><span class="dot">💡</span><div class="tm"><span class="itag">Idea</span>'+(tod?'<span class="tbadge">'+tod[0]+' '+tod[1]+'</span>':'')+'</div>'
- +'<div class="ti">'+esc(s.title)+'</div>'+(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')
- +'<div class="ib"><span class="by">from '+esc(s.author)+'</span><button type="button" class="vote'+(on?' on':'')+'" data-vote="'+esc(s.id)+'" aria-pressed="'+on+'">👍<b>'+(vs.length||'')+'</b></button></div>'
- +(vs.length?'<div class="vn">👍 '+vs.map(esc).join(', ')+'</div>':'')
- +(SHARE?'':'<div class="oc"><button type="button" class="btn sm pri" data-plan="'+esc(s.id)+'">＋ Add to Plan</button><button type="button" class="btn sm" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>')+'</div>'}
+ const hd='<div class="hm"><div class="tm"><span class="itag">Idea</span>'+(tod?'<span class="tbadge">'+tod[0]+' '+tod[1]+'</span>':'')+'</div><div class="ti">'+esc(s.title)+'</div></div>'
+  +'<button type="button" class="vote'+(on?' on':'')+'" data-vote="'+esc(s.id)+'" aria-pressed="'+on+'" aria-label="Vote">👍<b>'+(vs.length||'')+'</b></button>';
+ const body=(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')+'<div class="by">from '+esc(s.author)+'</div>'+(vs.length?'<div class="vn">👍 '+vs.map(esc).join(', ')+'</div>':'')
+  +(SHARE?'':'<div class="oc"><button type="button" class="btn sm pri" data-plan="'+esc(s.id)+'">＋ Add to Plan</button><button type="button" class="btn sm" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>');
+ return accHTML('s-'+s.id,'idea','💡',hd,body)}
 function planHTML(s){const vs=votesOf(s),tod=TOD[s.time_of_day];
- return '<div class="item plan sbp" data-sid="'+esc(s.id)+'"><span class="dot">🗺️</span><div class="tm"><span class="ptag">Plan</span>'+(tod?tod[0]+' '+tod[1]:'Anytime')+'</div>'
- +'<div class="ti">'+esc(s.title)+'</div>'+(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')+'<div class="su by">💡 '+esc(s.author)+'’s idea'+(vs.length?' · 👍 '+vs.length:'')+'</div>'
- +(SHARE?'':'<div class="oc sub"><button type="button" class="lnk" data-move="'+esc(s.id)+'">Move day</button><button type="button" class="lnk" data-unplan="'+esc(s.id)+'">Back to idea</button><button type="button" class="lnk" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>')+'</div>'}
+ const hd='<div class="hm"><div class="tm"><span class="ptag">Plan</span>'+(tod?tod[0]+' '+tod[1]:'Anytime')+'</div><div class="ti">'+esc(s.title)+'</div></div>';
+ const body=(s.notes?'<div class="su">'+esc(s.notes)+'</div>':'')+'<div class="su by">💡 '+esc(s.author)+'’s idea'+(vs.length?' · 👍 '+vs.length:'')+'</div>'
+  +(SHARE?'':'<div class="oc sub"><button type="button" class="lnk" data-move="'+esc(s.id)+'">Move day</button><button type="button" class="lnk" data-unplan="'+esc(s.id)+'">Back to idea</button><button type="button" class="lnk" data-dismiss="'+esc(s.id)+'">Dismiss</button></div>');
+ return accHTML('s-'+s.id,'plan sbp','🗺️',hd,body)}
 function trayHTML(S){return '<div class="tray"><div class="trh"><b>💡 Ideas</b><span>Any day · suggest &amp; 👍</span><button type="button" class="rf" data-refresh aria-label="Refresh ideas">↻</button><button type="button" class="sg pri" data-suggest="">＋ Suggest</button></div>'
  +(S.anyPlans.length?S.anyPlans.map(planHTML).join(''):'')
  +(S.any.length?S.any.map(ideaHTML).join(''):'<div class="su tre">No ideas yet. Tap <b>＋ Suggest</b> here or on any day, and 👍 the ones you like.</div>')
@@ -219,3 +230,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-suggest],[data-
  if(d.dismiss)return patchSug(d.dismiss,{status:'dismissed'},'Dismissed · restore from Ideas');
  if(d.move){const x=find(d.move);if(x)planSheet(x,'Move to another day');return}
  if(d.unplan)return patchSug(d.unplan,{status:'idea'},'Back in ideas 💡')});
+
+/* ---- Accordion + lightbox ---- */
+function setAcc(el,open){const id=el.dataset.acc;el.classList.toggle('open',open);const h=el.querySelector(':scope>.ah'),i=el.querySelector(':scope>.ab>.abi');h.setAttribute('aria-expanded',open);i.toggleAttribute('inert',!open);open?OPEN.add(id):OPEN.delete(id)}
+function syncAll(){const b=$('#xall');if(!b)return;const all=[...app.querySelectorAll('[data-acc]')];b.textContent=all.length&&all.every(x=>x.classList.contains('open'))?'Collapse all':'Expand all'}
+function lightbox(img){const el=document.createElement('div');el.className='lb';el.innerHTML='<img alt="'+esc(img.alt)+'" src="'+esc(img.currentSrc||img.src)+'"><button type="button" aria-label="Close">×</button>';el.onclick=()=>el.remove();document.body.appendChild(el);const k=e=>{if(e.key==='Escape'){el.remove();removeEventListener('keydown',k)}};addEventListener('keydown',k)}
+app.addEventListener('click',e=>{const z=e.target.closest('img[data-zoom]');if(z)return lightbox(z);
+ if(e.target.closest('#xall')){const all=[...app.querySelectorAll('[data-acc]')],open=!all.every(x=>x.classList.contains('open'));all.forEach(x=>setAcc(x,open));return syncAll()}
+ const h=e.target.closest('.ah');if(!h||e.target.closest('button,a'))return;setAcc(h.parentElement,!h.parentElement.classList.contains('open'));syncAll()});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('ah')){e.preventDefault();setAcc(e.target.parentElement,!e.target.parentElement.classList.contains('open'));syncAll()}});
